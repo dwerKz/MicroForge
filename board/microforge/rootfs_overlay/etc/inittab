@@ -1,0 +1,27 @@
+# MicroForge Linux BusyBox /etc/inittab
+
+# Mount essential virtual filesystems
+::sysinit:/bin/mount -t proc proc /proc
+::sysinit:/bin/mount -t sysfs sysfs /sys
+# /dev is already mounted by the kernel (CONFIG_DEVTMPFS_MOUNT)
+::sysinit:/bin/mkdir -p /dev/pts /dev/shm /tmp /run /run/microforge/hb
+::sysinit:/bin/mount -t devpts devpts /dev/pts
+::sysinit:/bin/mount -t tmpfs tmpfs /tmp -o mode=1777,size=64m
+::sysinit:/bin/mount -t tmpfs tmpfs /run -o mode=0755,size=16m
+::sysinit:/bin/mount -t debugfs debugfs /sys/kernel/debug
+::sysinit:/bin/mkdir -p /run/microforge/hb /var/log/microforge
+
+# Set hostname and loopback early
+::sysinit:/bin/hostname -F /etc/hostname
+::sysinit:/sbin/ifconfig lo 127.0.0.1 up
+
+# Run ordered startup scripts
+::sysinit:/etc/init.d/rcS
+
+# Serial console with password login
+ttyAMA0::respawn:/sbin/getty -L ttyAMA0 115200 vt100
+
+# Graceful shutdown
+::ctrlaltdel:/sbin/reboot
+::shutdown:/etc/init.d/rcK
+::shutdown:/bin/umount -a -r

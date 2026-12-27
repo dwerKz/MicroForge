@@ -1,0 +1,7 @@
+config BR2_PACKAGE_MICROFORGE_DRIVERS
+	bool "microforge-drivers"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Out-of-tree Linux kernel modules for MicroForge Linux:
+	  virt_temp (cdev + hwmon), virt_gpio (gpiolib + irq_sim),
+	  and virt_wdt (watchdog core).

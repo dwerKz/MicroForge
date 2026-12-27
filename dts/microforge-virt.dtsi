@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+/*
+ * MicroForge Linux virtual device definitions for QEMU aarch64 'virt'.
+ *
+ * The nodes have no 'reg' property because nothing is mapped behind them.
+ * They only carry configuration for the platform drivers.
+ */
+
+microforge_bus: microforge-bus {
+	compatible = "simple-bus";
+	#address-cells = <0>;
+	#size-cells = <0>;
+
+	mf_temp0: virtual-temp-sensor {
+		compatible = "microforge,virt-temp";
+		microforge,sampling-interval-ms = <1000>;
+		microforge,default-temp-mc = <25000>;
+		microforge,min-mc = <(-40000)>;
+		microforge,warn-mc = <65000>;
+		microforge,crit-mc = <85000>;
+		microforge,mode = "sine";
+		status = "okay";
+	};
+
+	mf_gpio0: virtual-gpio {
+		compatible = "microforge,virt-gpio";
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <8>;
+		microforge,label = "microforge-virt-gpio";
+		microforge,input-mask = <0x0f>;
+		microforge,initial-out-mask = <0x00>;
+		status = "okay";
+	};
+
+	mf_wdt0: virtual-watchdog {
+		compatible = "microforge,virt-wdt";
+		timeout-sec = <30>;
+		microforge,min-timeout-sec = <1>;
+		microforge,max-timeout-sec = <120>;
+		microforge,timeout-policy = "event-only";
+		status = "okay";
+	};
+};

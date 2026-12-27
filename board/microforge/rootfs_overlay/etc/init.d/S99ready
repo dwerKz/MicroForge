@@ -1,0 +1,18 @@
+#!/bin/sh
+# Last boot step: health check and the [MICROFORGE-READY] line used by the tests
+start() {
+	UPTIME="$(cut -d' ' -f1 /proc/uptime 2>/dev/null || echo unknown)"
+	if command -v mflog >/dev/null 2>&1; then
+		mflog --send init INFO BOOT_COMPLETE "uptime_s=${UPTIME}" >/dev/null 2>&1 || true
+	fi
+	echo "[MICROFORGE-READY] uptime_s=${UPTIME} kernel=$(uname -r)"
+	if command -v mfdiag >/dev/null 2>&1; then
+		mfdiag || echo "[S99ready] WARN: mfdiag reported non-zero status"
+	fi
+}
+
+case "${1:-start}" in
+	start) start ;;
+	stop) ;;
+	*) exit 0 ;;
+esac

@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/gpio/microforge,virt-gpio.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: MicroForge Software-Simulated Virtual GPIO Controller
+
+maintainers:
+  - MicroForge Linux Contributors
+
+description: |
+  Configuration-only platform device node backed by Linux gpiolib and irq_sim.
+  Lines are exposed through /dev/gpiochipN (GPIO v2 chardev ABI).
+
+properties:
+  compatible:
+    const: microforge,virt-gpio
+
+  gpio-controller: true
+
+  "#gpio-cells":
+    const: 2
+
+  ngpios:
+    description: Number of virtual GPIO lines (1 to 32).
+    $ref: /schemas/types.yaml#/definitions/uint32
+    minimum: 1
+    maximum: 32
+    default: 8
+
+  microforge,label:
+    description: gpio_chip label used by userspace discovery.
+    $ref: /schemas/types.yaml#/definitions/string
+    default: microforge-virt-gpio
+
+  microforge,input-mask:
+    description: Bitmask of lines initialized as inputs (1 = input, 0 = output).
+    $ref: /schemas/types.yaml#/definitions/uint32
+    default: 15
+
+  microforge,initial-out-mask:
+    description: Initial output logic levels bitmask.
+    $ref: /schemas/types.yaml#/definitions/uint32
+    default: 0
+
+required:
+  - compatible
+  - gpio-controller
+  - "#gpio-cells"
+
+additionalProperties: false

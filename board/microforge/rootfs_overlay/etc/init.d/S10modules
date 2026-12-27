@@ -1,0 +1,30 @@
+#!/bin/sh
+# Load MicroForge custom platform kernel modules
+MODULES="virt_temp virt_gpio virt_wdt"
+
+start() {
+	echo "[S10modules] Loading MicroForge drivers..."
+	if command -v depmod >/dev/null 2>&1; then
+		[ -f "/lib/modules/$(uname -r)/modules.dep" ] || depmod -a
+	fi
+	for mod in ${MODULES}; do
+		if modprobe "${mod}" 2>/dev/null; then
+			echo "[S10modules] Loaded ${mod}"
+		else
+			echo "[S10modules] ERROR: Failed to load ${mod}"
+		fi
+	done
+}
+
+stop() {
+	for mod in virt_wdt virt_gpio virt_temp; do
+		rmmod "${mod}" 2>/dev/null || true
+	done
+}
+
+case "${1:-start}" in
+	start) start ;;
+	stop) stop ;;
+	restart) stop; start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

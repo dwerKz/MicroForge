@@ -1,0 +1,7 @@
+config BR2_PACKAGE_MICROFORGE_APPS
+	bool "microforge-apps"
+	depends on BR2_LINUX_KERNEL
+	select BR2_PACKAGE_MICROFORGE_DRIVERS
+	help
+	  Shared libmfcommon library and native C CLI utilities:
+	  mfsensor, mfgpio, mfhealth, mfdiag, mflog.

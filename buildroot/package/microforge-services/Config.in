@@ -1,0 +1,6 @@
+config BR2_PACKAGE_MICROFORGE_SERVICES
+	bool "microforge-services"
+	depends on BR2_PACKAGE_MICROFORGE_APPS
+	help
+	  System daemons for MicroForge Linux:
+	  mflogd, mfhwmond, mfhealthd, mfrecoverd.

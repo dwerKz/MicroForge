@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.16)
+project(microforge_services C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS ON)
+
+if(NOT DEFINED MICROFORGE_UAPI_DIR)
+    set(MICROFORGE_UAPI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../drivers/include/uapi")
+endif()
+if(NOT DEFINED MICROFORGE_COMMON_INCLUDE)
+    set(MICROFORGE_COMMON_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/../userspace/libmfcommon")
+endif()
+
+add_compile_options(-Wall -Wextra -Werror -O2 -D_GNU_SOURCE)
+
+if(DEFINED MICROFORGE_COMMON_LIB AND EXISTS "${MICROFORGE_COMMON_LIB}")
+    add_library(mfcommon_ext STATIC IMPORTED)
+    set_target_properties(mfcommon_ext PROPERTIES IMPORTED_LOCATION "${MICROFORGE_COMMON_LIB}")
+    set(MF_COMMON_TARGET mfcommon_ext)
+else()
+    add_library(mfcommon_local STATIC ../userspace/libmfcommon/mfcommon.c)
+    target_include_directories(mfcommon_local PUBLIC ${MICROFORGE_COMMON_INCLUDE} ${MICROFORGE_UAPI_DIR})
+    set(MF_COMMON_TARGET mfcommon_local)
+endif()
+
+foreach(svc mflogd mfhwmond mfhealthd mfrecoverd)
+    add_executable(${svc} ${svc}/${svc}.c)
+    target_include_directories(${svc} PRIVATE ${MICROFORGE_COMMON_INCLUDE} ${MICROFORGE_UAPI_DIR})
+    target_link_libraries(${svc} PRIVATE ${MF_COMMON_TARGET})
+    install(TARGETS ${svc} RUNTIME DESTINATION sbin)
+endforeach()

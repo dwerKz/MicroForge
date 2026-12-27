@@ -1,0 +1,6 @@
+config BR2_PACKAGE_MICROFORGE_TESTS
+	bool "microforge-tests"
+	depends on BR2_PACKAGE_MICROFORGE_DRIVERS
+	help
+	  On-target C integration, negative, and concurrency test binary
+	  (/usr/bin/mf_test_drivers).

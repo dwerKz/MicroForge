@@ -1,0 +1,5 @@
+# MicroForge Linux: KUnit Testing Fragment (enabled with scripts/build.sh --kunit)
+CONFIG_KUNIT=y
+CONFIG_KUNIT_TEST=y
+CONFIG_KUNIT_DEBUGFS=y
+CONFIG_DEBUG_KERNEL=y

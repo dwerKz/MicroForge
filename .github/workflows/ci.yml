@@ -1,0 +1,114 @@
+name: MicroForge Linux CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  format-and-static:
+    name: Format, Shell & Unit Checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format shellcheck device-tree-compiler python3-pytest python3-yaml
+      - name: Check shell syntax and static analysis
+        run: |
+          shopt -s nullglob
+          shell_files=(scripts/*.sh board/microforge/*.sh board/microforge/rootfs_overlay/etc/init.d/S* tests/*.sh)
+          for s in "${shell_files[@]}"; do
+            bash -n "$s"
+          done
+          shellcheck -S error "${shell_files[@]}"
+      - name: Validate DTS overlay syntax
+        run: |
+          dtc -@ -I dts -O dtb -i dts -o /tmp/mf.dtbo dts/microforge-virt-overlay.dts
+      - name: Run host structural & unit tests
+        run: pytest -v tests/test_userspace_unit.py
+      - name: Check formatting of recovery supervisor
+        run: |
+          clang-format --style=file:configs/.clang-format --dry-run -Werror \
+            services/mfrecoverd/mfrecoverd.c
+
+  userspace-build:
+    name: Build Userspace CLIs & Services (Host gcc)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps
+        run: sudo apt-get update && sudo apt-get install -y cmake build-essential linux-libc-dev
+      - name: Configure and compile userspace apps
+        run: |
+          cmake -S userspace -B build-userspace -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-userspace --parallel
+      - name: Configure and compile system services
+        run: |
+          cmake -S services -B build-services -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-services --parallel
+      - name: Compile on-target driver test harness
+        run: |
+          gcc -Wall -Wextra -Werror -pthread -I drivers/include/uapi \
+            tests/test_drivers_c.c -o build-userspace/mf_test_drivers
+      - name: Smoke check CLI --help
+        run: |
+          for bin in mfsensor mfgpio mfhealth mfdiag mflog; do
+            ./build-userspace/${bin} --help
+          done
+      - name: Archive userspace binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: microforge-userspace-host
+          path: |
+            build-userspace/mfsensor
+            build-userspace/mfgpio
+            build-userspace/mfhealth
+            build-userspace/mfdiag
+            build-userspace/mflog
+            build-services/mflogd
+            build-services/mfhwmond
+            build-services/mfhealthd
+            build-services/mfrecoverd
+
+  buildroot-image:
+    name: Full Buildroot Image & QEMU Smoke Test
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Buildroot dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libncurses-dev libssl-dev libelf-dev \
+            libfdt-dev zlib1g-dev bc bison flex cpio rsync unzip file perl git wget curl \
+            cmake pkg-config python3-pytest python3-yaml qemu-system-arm qemu-utils \
+            device-tree-compiler e2fsprogs
+      - name: Cache Buildroot downloads
+        uses: actions/cache@v4
+        with:
+          path: dl
+          key: buildroot-dl-${{ hashFiles('configs/versions.env', 'configs/microforge_qemu_aarch64_defconfig') }}
+      - name: Fetch Buildroot and build image + DTB
+        run: |
+          ./scripts/fetch_deps.sh
+          ./scripts/build.sh
+          ./scripts/build_dtb.sh
+      - name: Run QEMU end-to-end pytest suite
+        env:
+          MF_RUN_QEMU_TESTS: "1"
+        run: pytest -v tests/test_qemu_system.py
+      - name: Archive boot artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: microforge-aarch64-images
+          path: |
+            output/images/Image
+            output/images/rootfs.ext4
+            output/images/microforge-virt.dtb

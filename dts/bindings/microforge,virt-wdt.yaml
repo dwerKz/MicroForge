@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/watchdog/microforge,virt-wdt.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: MicroForge Software-Simulated Virtual Watchdog
+
+maintainers:
+  - MicroForge Linux Contributors
+
+description: |
+  Configuration-only platform device node backed by the Linux Watchdog Core
+  and a software kernel timer. Cannot recover hard interrupt-disabled deadlocks.
+
+properties:
+  compatible:
+    const: microforge,virt-wdt
+
+  timeout-sec:
+    description: Initial watchdog timeout in seconds.
+    $ref: /schemas/types.yaml#/definitions/uint32
+    default: 30
+
+  microforge,min-timeout-sec:
+    $ref: /schemas/types.yaml#/definitions/uint32
+    minimum: 1
+    default: 1
+
+  microforge,max-timeout-sec:
+    $ref: /schemas/types.yaml#/definitions/uint32
+    maximum: 3600
+    default: 120
+
+  microforge,timeout-policy:
+    description: Action executed upon watchdog expiration.
+    enum: [event-only, panic, restart]
+    default: event-only
+
+required:
+  - compatible
+
+additionalProperties: false

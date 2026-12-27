@@ -1,0 +1,16 @@
+services:
+  builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /work
+    volumes:
+      - .:/work
+      - mf_dl_cache:/work/dl
+    environment:
+      - BR2_DL_DIR=/work/dl
+    tty: true
+    stdin_open: true
+
+volumes:
+  mf_dl_cache:

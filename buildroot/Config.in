@@ -1,0 +1,6 @@
+menu "MicroForge Linux"
+	source "$BR2_EXTERNAL_MICROFORGE_PATH/package/microforge-drivers/Config.in"
+	source "$BR2_EXTERNAL_MICROFORGE_PATH/package/microforge-apps/Config.in"
+	source "$BR2_EXTERNAL_MICROFORGE_PATH/package/microforge-services/Config.in"
+	source "$BR2_EXTERNAL_MICROFORGE_PATH/package/microforge-tests/Config.in"
+endmenu

@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+/*
+ * Flattened Device Tree overlay applied to QEMU's dumped base-virt.dtb.
+ * Using target-path = "/" avoids needing __symbols__ inside QEMU's base DTB.
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			/include/ "microforge-virt.dtsi"
+		};
+	};
+};

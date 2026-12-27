@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/hwmon/microforge,virt-temp.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: MicroForge Software-Simulated Virtual Temperature Sensor
+
+maintainers:
+  - MicroForge Linux Contributors
+
+description: |
+  Configuration-only platform device node describing a kernel-simulated
+  temperature sensor exposed via /dev/mftemp0 (cdev/ioctl) and hwmon sysfs.
+  Does not map any MMIO register range in QEMU.
+
+properties:
+  compatible:
+    const: microforge,virt-temp
+
+  microforge,sampling-interval-ms:
+    description: Sampling period in milliseconds (100 to 60000).
+    $ref: /schemas/types.yaml#/definitions/uint32
+    minimum: 100
+    maximum: 60000
+    default: 1000
+
+  microforge,default-temp-mc:
+    description: Baseline temperature in millidegrees Celsius.
+    $ref: /schemas/types.yaml#/definitions/int32
+    minimum: -40000
+    maximum: 125000
+    default: 25000
+
+  microforge,min-mc:
+    description: Minimum expected operating temperature in millidegrees Celsius.
+    $ref: /schemas/types.yaml#/definitions/int32
+    default: -40000
+
+  microforge,warn-mc:
+    description: Warning/high alarm threshold in millidegrees Celsius.
+    $ref: /schemas/types.yaml#/definitions/int32
+    default: 65000
+
+  microforge,crit-mc:
+    description: Critical alarm threshold in millidegrees Celsius.
+    $ref: /schemas/types.yaml#/definitions/int32
+    default: 85000
+
+  microforge,mode:
+    description: Simulation waveform mode.
+    enum: [static, sine, ramp]
+    default: sine
+
+required:
+  - compatible
+
+additionalProperties: false
