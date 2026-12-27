@@ -92,3 +92,8 @@ def test_service_recovery_on_kill(qemu_vm):
             break
         time.sleep(0.5)
     assert "SERVICE_RESTARTED" in log_out, log_out
+    # Only the killed service may be reported; restarting it must not take down the others.
+    time.sleep(5.0)
+    log_out = qemu_vm.run("mflog --service mfrecoverd --tail 20")
+    for healthy in ("mflogd", "mfhealthd"):
+        assert f"service={healthy}" not in log_out, log_out

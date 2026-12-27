@@ -6,6 +6,17 @@ An educational embedded Linux distribution for QEMU `virt` (`aarch64`), built wi
 
 The kernel (6.6.83), drivers, userspace, init scripts and tests run in QEMU with a minimal BusyBox root filesystem. The full Buildroot image and the Docker build have not been tested yet, and nothing has been tried on physical hardware.
 
+## Screenshots
+
+Rendered from serial console output captured in QEMU (test kernel with a BusyBox root filesystem, not the Buildroot image).
+
+| | |
+|---|---|
+| ![Boot](docs/screenshots/01-boot.png) | ![Diagnostics](docs/screenshots/02-mfdiag.png) |
+| ![Tools](docs/screenshots/03-tools.png) | ![Service recovery](docs/screenshots/04-recovery.png) |
+
+![Driver tests](docs/screenshots/05-driver-tests.png)
+
 ## Quick Start (WSL2 Ubuntu 22.04 / 24.04)
 
 Clone/extract on the **native WSL2 ext4 filesystem** (e.g. `~/microforge-linux`), never under `/mnt/c/`.

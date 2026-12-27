@@ -160,7 +160,6 @@ int main(int argc, char **argv)
 
 	while (!g_stop) {
 		mf_heartbeat_touch("mfrecoverd");
-		int64_t now_ms = mf_monotonic_ms();
 
 		for (int i = 0; i < count; i++) {
 			struct svc_entry *e = &svcs[i];
@@ -171,9 +170,11 @@ int main(int argc, char **argv)
 			int64_t hb_ms = 0;
 			mf_pidfile_read(e->pid_file, &pid);
 			bool alive = mf_pid_alive(pid);
-			bool hb_ok = (mf_heartbeat_read(e->name, &hb_ms, &hb_pid) == 0 &&
-				      hb_pid == pid && now_ms >= hb_ms &&
-				      (now_ms - hb_ms) <= (int64_t)e->max_hb_age_sec * 1000LL);
+			bool hb_found = mf_heartbeat_read(e->name, &hb_ms, &hb_pid) == 0;
+			/* read the clock last: restarting an earlier service takes a while */
+			int64_t now_ms = mf_monotonic_ms();
+			bool hb_ok = hb_found && hb_pid == pid && now_ms >= hb_ms &&
+				     (now_ms - hb_ms) <= (int64_t)e->max_hb_age_sec * 1000LL;
 
 			if (alive && hb_ok) {
 				e->backoff_sec = 2;
